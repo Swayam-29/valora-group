@@ -3,10 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --background: #050505;
-  --foreground: #ffffff;
-  --accent-base: #0050FF;
-  --accent-glow: #00D6FF;
+  --background: #FFFFFF;
+  --foreground: #111111;
+  --accent-base: #D6CFC7;
 }
 
 html {
@@ -21,23 +20,22 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Display font for all headings */
 h1, h2, h3, h4, h5, h6,
 .font-display {
   font-family: var(--font-outfit), system-ui, sans-serif;
 }
 
-/* Custom Scrollbar for a premium feel */
+/* Minimal Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #050505;
+  background: #F5F5F4;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1a1a1a;
+  background: #D6CFC7;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #333333;
+  background: #C0A080;
 }

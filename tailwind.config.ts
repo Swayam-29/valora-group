@@ -9,11 +9,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        background: "#FFFFFF",
+        foreground: "#111111",
+        secondary: "#6B7280",
+        alternate: "#F5F5F4",
         accent: {
-          base: "var(--accent-base)",
-          glow: "var(--accent-glow)",
+          base: "#D6CFC7", // Soft beige
+          dark: "#111111", // Black for solid buttons
+          gold: "#C0A080", // Luxury warm gold/beige
         }
       },
     },

@@ -1,56 +1,26 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { motion, useMotionValue, useSpring, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Shield, Menu, X } from "lucide-react";
-import { useAudio } from "@/hooks/useAudio";
-
-function MagneticButton({ children, className, onClick }: { children: React.ReactNode, className?: string, onClick?: () => void }) {
-  const ref = useRef<HTMLButtonElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const springX = useSpring(x, { stiffness: 150, damping: 15, mass: 0.1 });
-  const springY = useSpring(y, { stiffness: 150, damping: 15, mass: 0.1 });
-
-  const handleMouse = (e: React.MouseEvent) => {
-    const { clientX, clientY } = e;
-    const { height, width, left, top } = ref.current!.getBoundingClientRect();
-    x.set((clientX - (left + width / 2)) * 0.3);
-    y.set((clientY - (top + height / 2)) * 0.3);
-  };
-
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
-
-  return (
-    <motion.button
-      ref={ref}
-      onMouseMove={handleMouse}
-      onMouseLeave={handleMouseLeave}
-      onClick={onClick}
-      style={{ x: springX, y: springY }}
-      className={`relative ${className}`}
-    >
-      {children}
-    </motion.button>
-  );
-}
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  
-  const { playHoverSound, playClickSound } = useAudio();
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+
+  // On inner pages, always show the solid navbar
+  const showSolid = !isHome || scrolled;
 
   const links = [
-    { name: "Home", href: "/" },
-    { name: "Technology", href: "#technology" },
-    { name: "Solutions", href: "#solutions" },
-    { name: "Intelligence", href: "#intelligence" }
+    { name: "iSOC Center", href: "/services/isoc" },
+    { name: "POPS Platform", href: "/services/pops" },
+    { name: "Tech Solutions", href: "/services/technology" },
+    { name: "Guarding", href: "/services/guarding" },
+    { name: "Global Risk", href: "/services/global-risk" }
   ];
 
   useEffect(() => {
@@ -65,10 +35,10 @@ export default function Navbar() {
     <motion.nav
       initial={{ y: -100 }}
       animate={{ y: 0 }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 border-b ${
-        scrolled
-          ? "bg-[#050505]/60 backdrop-blur-xl border-white/10 py-5 shadow-[0_4px_30px_rgba(0,0,0,0.1)]"
+      transition={{ duration: 0.8, ease: "easeOut" }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b backdrop-blur-xl ${
+        showSolid
+          ? "bg-background/80 border-accent-base/20 shadow-sm py-4"
           : "bg-transparent border-transparent py-8"
       }`}
     >
@@ -76,77 +46,35 @@ export default function Navbar() {
         <Link 
           href="/" 
           className="flex items-center gap-3 group"
-          onClick={() => playClickSound()}
-          onMouseEnter={() => playHoverSound()}
         >
-          <motion.div
-            whileHover={{ rotate: 180, scale: 1.1 }}
-            transition={{ duration: 0.6, type: "spring", bounce: 0.5 }}
-            className="flex items-center justify-center relative"
-          >
-            <Shield className="w-8 h-8 text-white relative z-10" />
-            <div className="absolute inset-0 bg-accent-glow blur-xl opacity-0 group-hover:opacity-60 transition-opacity duration-300" />
-          </motion.div>
-          <span className="text-white font-black text-xl tracking-[0.2em] hidden sm:block uppercase">
+          <Shield className={`w-8 h-8 transition-colors duration-300 ${showSolid ? 'text-foreground' : 'text-white'}`} />
+          <span className={`font-black text-xl tracking-[0.2em] hidden sm:block uppercase transition-colors duration-300 ${showSolid ? 'text-foreground' : 'text-white'}`}>
             Valora
           </span>
         </Link>
 
         {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-2 relative">
-          {links.map((item, index) => (
+        <div className="hidden md:flex items-center gap-8">
+          {links.map((item) => (
             <Link
               key={item.name}
               href={item.href}
-              onClick={() => playClickSound()}
-              onMouseEnter={() => {
-                setHoveredIndex(index);
-                playHoverSound();
-              }}
-              onMouseLeave={() => setHoveredIndex(null)}
-              className="relative px-4 py-2 text-sm font-semibold transition-colors duration-300"
+              className={`text-sm font-bold uppercase tracking-widest transition-colors duration-300 hover:text-accent-gold ${showSolid ? 'text-foreground' : 'text-white'}`}
             >
-              <span className={`relative z-10 transition-colors duration-300 ${hoveredIndex === index ? 'text-black' : 'text-white/60 hover:text-white'}`}>
-                {item.name}
-              </span>
-              {hoveredIndex === index && (
-                <motion.div
-                  layoutId="navbar-hover"
-                  className="absolute inset-0 bg-white rounded-md z-0"
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                />
-              )}
+              {item.name}
             </Link>
           ))}
           
-          {/* Threat Ticker */}
-          <div className="ml-6 flex items-center justify-center gap-2 px-3 py-1.5 rounded bg-red-500/10 border border-red-500/20 backdrop-blur-sm">
-            <motion.div animate={{ opacity: [1, 0.4, 1] }} transition={{ duration: 1.5, repeat: Infinity }} className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
-            <span className="text-red-500 font-mono text-[10px] tracking-widest uppercase font-bold">Threat Level: Elevated</span>
-          </div>
+          <button className="px-6 py-2.5 bg-accent-gold text-foreground text-sm font-bold uppercase tracking-widest hover:bg-white transition-colors duration-300 border border-transparent hover:border-accent-gold">
+            Get Quote
+          </button>
         </div>
 
-        {/* CTA & Mobile Toggle */}
-        <div className="flex items-center gap-4">
-          <MagneticButton 
-            className="hidden md:flex overflow-hidden rounded-md group"
-            onClick={() => playClickSound()}
-          >
-            <div 
-              className="relative px-6 py-2.5 bg-accent-base text-white text-sm font-bold uppercase tracking-wider transition-colors hover:bg-transparent"
-              onMouseEnter={() => playHoverSound()}
-            >
-              <span className="relative z-10 group-hover:text-accent-glow transition-colors duration-300">Get Access</span>
-              <div className="absolute inset-0 bg-white scale-x-0 origin-left group-hover:scale-x-100 transition-transform duration-500 ease-[0.16,1,0.3,1] z-0" />
-            </div>
-          </MagneticButton>
-          
+        {/* Mobile Toggle */}
+        <div className="md:hidden flex items-center">
           <button
-            className="md:hidden text-white w-10 h-10 flex items-center justify-center hover:bg-white/10 rounded-full transition-colors"
-            onClick={() => {
-              setMobileMenuOpen(!mobileMenuOpen);
-              playClickSound();
-            }}
+            className={`w-10 h-10 flex items-center justify-center transition-colors ${showSolid ? 'text-foreground' : 'text-white'}`}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             {mobileMenuOpen ? <X /> : <Menu />}
           </button>
@@ -160,27 +88,23 @@ export default function Navbar() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute top-full left-0 right-0 bg-[#050505]/95 backdrop-blur-2xl border-b border-white/10 md:hidden"
+            transition={{ duration: 0.3 }}
+            className="absolute top-full left-0 right-0 bg-background/95 backdrop-blur-xl border-b border-accent-base/20 md:hidden shadow-lg"
           >
-            <div className="flex flex-col px-6 py-8 gap-4">
+            <div className="flex flex-col px-6 py-6 gap-6">
               {links.map((item) => (
                 <Link
                   key={item.name}
                   href={item.href}
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    playClickSound();
-                  }}
-                  className="text-white/70 hover:text-white text-2xl font-bold uppercase tracking-wider transition-colors py-2 border-b border-white/5"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-foreground hover:text-accent-gold text-lg font-bold uppercase tracking-wider transition-colors"
                 >
                   {item.name}
                 </Link>
               ))}
-              <div className="flex items-center gap-2 mt-4 px-3 py-2 rounded bg-red-500/10 border border-red-500/20 w-fit">
-                <motion.div animate={{ opacity: [1, 0.4, 1] }} transition={{ duration: 1.5, repeat: Infinity }} className="w-2 h-2 rounded-full bg-red-500" />
-                <span className="text-red-500 font-mono text-[10px] tracking-widest uppercase font-bold">Threat Level: Elevated</span>
-              </div>
+              <button className="w-full px-6 py-4 bg-accent-gold text-foreground font-bold uppercase tracking-widest hover:bg-foreground hover:text-white transition-colors duration-300">
+                Get Quote
+              </button>
             </div>
           </motion.div>
         )}
@@ -188,3 +112,4 @@ export default function Navbar() {
     </motion.nav>
   );
 }
+

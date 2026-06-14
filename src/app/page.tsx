@@ -1,28 +1,21 @@
-import HeroSection from "@/components/HeroSection";
-import Marquee from "@/components/Marquee";
-import HeroSequence from "@/components/HeroSequence";
-import FeatureGrid from "@/components/FeatureGrid";
-import NetworkVisualizer from "@/components/NetworkVisualizer";
-import OperationsShowcase from "@/components/OperationsShowcase";
-import MetricsSection from "@/components/MetricsSection";
-import FinalCTA from "@/components/FinalCTA";
-import ScanDivider from "@/components/ScanDivider";
+import Hero from "@/components/Hero";
+import ServicesGrid from "@/components/ServicesGrid";
+import AboutSection from "@/components/AboutSection";
+import WhyChooseUs from "@/components/WhyChooseUs";
+import StatsSection from "@/components/StatsSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
+import ContactSection from "@/components/ContactSection";
 
 export default function Home() {
   return (
     <main className="flex flex-col min-h-screen bg-background">
-      <HeroSection />
-      <Marquee />
-      <HeroSequence />
-      <FeatureGrid />
-      <NetworkVisualizer />
-      <ScanDivider />
+      <Hero />
+      <ServicesGrid />
+      <AboutSection />
+      <WhyChooseUs />
+      <StatsSection />
       <TestimonialsSection />
-      <ScanDivider />
-      <OperationsShowcase />
-      <MetricsSection />
-      <FinalCTA />
+      <ContactSection />
     </main>
   );
 }
